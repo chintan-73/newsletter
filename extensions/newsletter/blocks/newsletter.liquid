@@ -1,0 +1,55 @@
+<script>
+    console.log("Newsletter block loaded");
+  (function () {
+    const form = document.getElementById('NumSignupForm');
+    const input = document.getElementById('NumSignupField');
+    const msg = document.getElementById('NumSignupMessage');
+
+    function show(text, ok) {
+      msg.textContent = text;
+      msg.style.display = 'block';
+      msg.style.color = ok ? '#008060' : '#d72c0d';
+    }
+
+    function toE164(raw, def='+91') {
+      const cleaned = String(raw || '').trim().replace(/[^\d+]/g, '');
+      if (!cleaned) return '';
+      if (cleaned.startsWith('+')) return cleaned;
+      return def + cleaned.replace(/^0+/, '');
+    }
+    const E164 = /^\+[1-9]\d{1,14}$/;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const phone = toE164(input.value, '+91');
+      if (!E164.test(phone)) { show('Enter valid Phone number, e.g. +9876543210', false); return; }
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ phone })
+        });
+        const data = await res.json().catch(() => ({ ok:false, error:'Non-JSON response' }));
+        if (res.ok && data.ok) {
+          show(data.created ? '✓ Registered!' : (data.reason === 'already_exists' ? '✓ Already registered' : '✓ Success'), true);
+          input.value = '';
+        } else {
+          show(data.error || 'Error', false);
+        }
+      } catch {
+        show('Network error', false);
+      }
+    });
+  })();
+</script>
+
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "target": "body",
+  "settings": []
+}
+{% endschema %}
+

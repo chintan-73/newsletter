@@ -1,0 +1,7 @@
+name = "newsletter"
+type = "theme"
+uid = "acf2f772-e2af-3ab7-1a5d-6455e5b62a755667ef9f"
+
+[extension]
+  type = "app_embed"
+  metafields = []
